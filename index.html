@@ -302,6 +302,7 @@ const COLLECTIONS = [
     { r: 'ncl', t: 'National Cyber League Roadmap', d: 'Strategic roadmap for the National Cyber League, 2026–2029.', n: 1, u: '2026-01', h: 'ncl.html' },
   ]},
   { id: 'facdev', name: 'AI faculty development', blurb: 'Professional development studios and workshops that help educators in every discipline teach with AI.', items: [
+    { r: 'education', k: 'prompt-builder', t: 'Faculty Prompt Builder', d: 'Step-by-step builder that turns your audience, subject, outcomes, materials and teaching approach into ready-to-use AI prompts for developing course content.', n: 1, u: '2026-12', x: 1 },
     { r: 'ai-ed', t: 'Faculty AI Integration Studio', d: 'Eight-week, research-based studio. Each participant redesigns one real course and leaves with a pilot-ready AI integration portfolio.', n: 14, u: '2026-10', x: 1 },
     { r: 'ai_ncyte', t: 'AI Fundamentals for Educators', d: 'Five-day intensive with NCyTE and EPNC on using AI in teaching and learning, with generators for activities, case studies and graphics.', n: 47, u: '2026-09' },
     { r: 'agent_ai', t: 'Mastering AI Automation', d: 'Bots, agents and agentic browsers: a professional development course with lessons and activities.', n: 50, u: '2026-07' },
@@ -344,6 +345,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmt = u => { const [y, m] = u.split('-'); return MONTHS[+m - 1] + ' ' + y; };
+const key = it => it.k || it.r;
 const url = (it, file) => BASE + it.r + '/' + (file ?? it.h ?? '');
 const color = id => `var(--c-${id})`;
 
@@ -360,7 +362,7 @@ $('#totals').innerHTML = [
 $('#nav').innerHTML = COLLECTIONS.map((c, i) => `
   <details class="coll" data-id="${c.id}" style="--c:${color(c.id)}"${i === 0 ? ' open' : ''}>
     <summary><span class="chev" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span><span>${esc(c.name)}</span><span class="count" data-count="${c.id}">${c.items.length}</span></summary>
-    <ul>${c.items.map(it => `<li data-r="${it.r}"><a href="#site-${it.r}" data-r="${it.r}">${esc(it.t)}</a></li>`).join('')}</ul>
+    <ul>${c.items.map(it => `<li data-r="${key(it)}"><a href="#site-${key(it)}" data-r="${key(it)}">${esc(it.t)}</a></li>`).join('')}</ul>
   </details>`).join('');
 /* ---------- shelves ---------- */
 const main = $('#main');
@@ -373,7 +375,7 @@ COLLECTIONS.forEach(c => {
   const grid = sec.querySelector('.cards');
   c.items.forEach(it => {
     const card = document.createElement('article');
-    card.className = 'card'; card.id = 'site-' + it.r;
+    card.className = 'card'; card.id = 'site-' + key(it);
     card._search = [it.t, it.d, it.r, c.name, ...(it.p || []).map(p => p[1])].join(' ').toLowerCase();
     card._it = it;
     card.innerHTML = `
@@ -407,7 +409,7 @@ function run(v) {
     card.hidden = !hit;
     if (hit) shown++;
     const it = card._it;
-    const li = document.querySelector(`#nav li[data-r="${it.r}"]`);
+    const li = document.querySelector(`#nav li[data-r="${key(it)}"]`);
     if (li) li.hidden = !hit;
     highlight(card.querySelector('[data-f="t"]'), it.t, term);
     highlight(card.querySelector('[data-f="d"]'), it.d, term);
