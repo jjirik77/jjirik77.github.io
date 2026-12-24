@@ -157,6 +157,8 @@ h1 em + em { color: var(--mint); }
 .group-head h3 { font-family: var(--body); font-size: 1.12rem; font-weight: 700; margin: 0; }
 .group-head p { margin: 2px 0 0; color: var(--muted); font-size: .92rem; max-width: 72ch; }
 .sub-head { margin: 30px 0 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.cards:empty { display: none; }
+.cards:empty + .sub-head { margin-top: 6px; padding-top: 0; border-top: 0; }
 .sub-head h4 { font-family: var(--body); font-size: 1rem; font-weight: 700; margin: 0; }
 .card.page .band { height: 64px; }
 .card.page .body { padding-top: 16px; }
@@ -324,12 +326,12 @@ const COLLECTIONS = [
     { r: 'ccaei', f: 'Toolkit', t: 'Cybersecurity Career Exploration', d: 'A career interest assessment, a career explorer for students and career changers, and a guide for advisors, all matched to the NICE Framework.', n: 3, u: '2026-12', h: 'assessment.html', p: [
       ['assessment.html','Career Interest Assessment'],['toolkit_student.html','Cyber Career Explorer'],['toolkit_advisors.html','Advisor Guide']]},
   ]},
-  { id: 'prog', aud: 'faculty', who: 'For faculty & partners', name: 'Programs & impact', blurb: 'Program hubs, impact dashboards, roadmaps and research instruments for EPNC and partner initiatives.', items: [
-    { r: 'reports', f: 'Dashboards', t: 'Impact Dashboards & Instruments', d: 'Interactive dashboards for EPNC, RAMPS and AI-for-educators workshops, plus the NICE applicability workbench.', n: 5, u: '2026-12', h: 'epnc.html', p: [
-      ['epnc.html','EPNC Impact Dashboard'],['ai_educators.html','AI for Educators Impact Dashboard'],
-      ['ramps.html','Cyber Illinois: RAMPS Dashboard'],['ed_innovation.html','Cybersecurity Education Innovation'],
-      ['nice_applicability.html','NICE Applicability Workbench']]},
-    { r: 'ncl', f: 'Roadmap', t: 'National Cyber League Roadmap', d: 'Strategic roadmap for the National Cyber League, 2026–2029.', n: 1, u: '2026-01', h: 'ncl.html' },
+  { id: 'prog', aud: 'faculty', who: 'For faculty & partners', name: 'Programs & impact', blurb: 'Impact dashboards, framework applicability tools and roadmaps for EPNC and partner initiatives.', items: [
+    { k: 'prog-all', i: 'reports', r: '', grp: true, nohead: true, t: 'Programs & impact', d: '', n: 6, p: [
+      ['reports/epnc.html','EPNC Impact Dashboard','Dashboards'],['reports/ai_educators.html','AI for Educators Impact Dashboard','Dashboards'],
+      ['reports/ramps.html','Cyber Illinois: RAMPS Dashboard','Dashboards'],['reports/ed_innovation.html','Cybersecurity Education Innovation','Dashboards'],
+      ['reports/nice_applicability.html','NICE Applicability Workbench','Program & framework applicability','nice'],
+      ['ncl/ncl.html','National Cyber League Roadmap','Roadmaps & future directions','ncl']]},
   ]},
 ];
 
@@ -368,6 +370,7 @@ const ICONS = {
   'ai-ready': '🏛️',
   'reports': '📈',
   'ncl': '🏆',
+  'nice': '🧩',
   /* DISC-ICONS:BEGIN */
   'disc': '🗃️',
   "d-cyber": "🖥️",
@@ -404,7 +407,7 @@ const nextColour = () => PALETTE[(cardIndex * 5 + Math.floor(cardIndex++ / PALET
    grp: true (discipline groups) keeps the group layout even with one page; their paths include the repo, so r is ''. */
 const isMulti = it => !!(it.p && (it.p.length > 1 || it.grp));
 const cardsOf = it => isMulti(it)
-  ? it.p.map(([f, t, sec]) => ({ href: url(it, f), title: t, meta: '', icon: it.i || key(it), g: it.g, page: true, sec: sec || '' }))
+  ? it.p.map(([f, t, sec, ic]) => ({ href: url(it, f), title: t, meta: '', icon: ic || it.i || key(it), g: it.g, page: true, sec: sec || '' }))
   : [{ href: url(it), title: it.t, desc: it.d, meta: it.f, icon: it.i || key(it), g: it.g, foot: `${it.n} page${it.n > 1 ? 's' : ''} · Updated ${fmt(it.u)}`, fresh: isNew(it.u) }];
 const countOf = c => c.items.reduce((n, it) => n + cardsOf(it).length, 0);
 
@@ -447,7 +450,7 @@ COLLECTIONS.forEach(c => {
       const g = document.createElement('div');
       g.className = 'group';
       if (multi) g.dataset.k = key(it);
-      g.innerHTML = multi ? `<div class="group-head"><h3>${esc(it.t)}</h3><p>${esc(it.d)} · ${it.p.length} page${it.p.length > 1 ? 's' : ''}${it.u ? ` · Updated ${fmt(it.u)}${isNew(it.u) ? ' · New' : ''}` : ''}</p></div><div class="cards"></div>` : '<div class="cards"></div>';
+      g.innerHTML = multi && !it.nohead ? `<div class="group-head"><h3>${esc(it.t)}</h3><p>${esc(it.d)} · ${it.p.length} page${it.p.length > 1 ? 's' : ''}${it.u ? ` · Updated ${fmt(it.u)}${isNew(it.u) ? ' · New' : ''}` : ''}</p></div><div class="cards"></div>` : '<div class="cards"></div>';
       sec.appendChild(g);
       grid = g.querySelector('.cards');
     }
